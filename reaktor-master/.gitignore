@@ -1,0 +1,37 @@
+# Secrets — NEVER commit
+.env
+# ...AND EVERY COPY OF IT. `ops/cutover-mainnet.sh` writes
+# `.env.pre-cutover.<timestamp>` before repointing the stack, and the exact-match
+# `.env` rule above does not cover it — so a credentialed backup sat untracked
+# but stage-able, and `git add -A` would have committed it. Found during the
+# production cutover.
+.env.*
+!.env.example
+.env.local
+*.key
+deployments/*.private.json
+
+# Build output
+node_modules/
+artifacts/
+cache/
+typechain-types/
+coverage/
+coverage.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Static site (served by nginx, not part of the contract build)
+public_html/
+
+# Vendor handout: contains MirrorChain's published dev PRIVATE KEYS and our
+# endpoint hostnames. Third-party keys do not belong in our history.
+# Unredacted reference: ~/.secrets-quarantine/
+docs/mirrorchain-api.md

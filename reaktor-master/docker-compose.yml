@@ -1,0 +1,97 @@
+# =============================================================================
+# Reaktor compose stack (brief §5.5)
+#
+# Engine: rootless Podman.  Verified to parse with `podman-compose` and
+# `podman compose`.  No Docker-Desktop-only features are used.
+#
+#   podman compose run --rm dev npx hardhat test
+#   podman compose up fork
+#   podman compose up -d sweep
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------- dev
+  # Interactive toolchain: compile, test, deploy, scripts.
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: reaktor:local
+    env_file: [.env]
+    working_dir: /app
+    volumes:
+      # Source is bind-mounted so edits are live...
+      - .:/app:z
+      # ...but build artefacts live in named volumes so they never pollute the
+      # host tree or fight with host-installed node_modules.
+      - reaktor-node-modules:/app/node_modules
+      - reaktor-artifacts:/app/artifacts
+      - reaktor-cache:/app/cache
+    command: ["npx", "hardhat", "test"]
+
+  # ---------------------------------------------------------------- fork
+  # Long-running fork of chain 4663 that integration runs target.
+  fork:
+    image: reaktor:local
+    env_file: [.env]
+    working_dir: /app
+    volumes:
+      - .:/app:z
+      - reaktor-node-modules:/app/node_modules
+      - reaktor-artifacts:/app/artifacts
+      - reaktor-cache:/app/cache
+    ports:
+      - "8545:8545"
+    command:
+      ["npx", "hardhat", "node", "--hostname", "0.0.0.0", "--fork", "${RPC_URL}"]
+
+  # ---------------------------------------------------------------- sweep
+  # The off-critical-path fee-collection bot (spec §10).
+  # If this dies, NOTHING breaks for users — fees simply keep accruing in the
+  # vaults. It is never between a user and their funds.
+  sweep:
+    image: reaktor:local
+    env_file: [.env]
+    working_dir: /app
+    volumes:
+      - .:/app:z
+      - reaktor-node-modules:/app/node_modules
+      - reaktor-artifacts:/app/artifacts
+      - reaktor-cache:/app/cache
+    restart: unless-stopped
+    # Exits non-zero on RPC failure so restarts are visible in the logs rather
+    # than silently spinning (brief §5.5).
+    command:
+      - /bin/sh
+      - -c
+      - |
+        while true; do
+          npx hardhat run scripts/04-sweep.ts --network robinhood || exit 1
+          sleep "${SWEEP_INTERVAL_SECONDS:-3600}"
+        done
+
+  # ---------------------------------------------------------------- rpc-check
+  # FIRST thing to run on a new machine. Proves the container can actually
+  # reach the RPC. Loopback-to-host has bitten this server setup before:
+  # inside rootless Podman, `localhost` is the CONTAINER, not the host.
+  #
+  # If you point RPC_URL at a node running on the HOST, use:
+  #   http://host.containers.internal:8545   (Podman)
+  #   http://host.docker.internal:8545       (Docker)
+  # The alternative is `network_mode: host` on this service — pick ONE.
+  rpc-check:
+    image: reaktor:local
+    env_file: [.env]
+    working_dir: /app
+    extra_hosts:
+      - "host.containers.internal:host-gateway"
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - .:/app:z
+      - reaktor-node-modules:/app/node_modules
+    command: ["npx", "hardhat", "run", "scripts/05-rpc-smoke.ts"]
+
+volumes:
+  reaktor-node-modules:
+  reaktor-artifacts:
+  reaktor-cache:

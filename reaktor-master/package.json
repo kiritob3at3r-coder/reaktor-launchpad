@@ -1,0 +1,45 @@
+{
+  "name": "reaktor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reaktor \u2014 memecoin launchpad with decaying holder-dividend NFTs on Robinhood Chain (4663)",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "hardhat compile",
+    "test": "hardhat test",
+    "test:fork": "hardhat test --network hardhat",
+    "gas": "REPORT_GAS=true hardhat test",
+    "wallet": "hardhat run scripts/00-generate-platform-wallet.ts",
+    "deploy": "hardhat run scripts/deploy-mainnet.ts --network robinhood",
+    "sweep": "hardhat run scripts/04-sweep.ts --network robinhood",
+    "lifecycle:dryrun": "hardhat run scripts/dryrun-lifecycle.ts --network robinhood",
+    "rpc:check": "hardhat run scripts/05-rpc-smoke.ts"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.0.7",
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "@nomicfoundation/hardhat-network-helpers": "^1.0.11",
+    "@openzeppelin/hardhat-upgrades": "^3.9.0",
+    "@typechain/ethers-v6": "^0.5.1",
+    "@typechain/hardhat": "^9.1.0",
+    "@types/chai": "^4.3.17",
+    "@types/mocha": "^10.0.7",
+    "@types/node": "^22.5.0",
+    "chai": "^4.5.0",
+    "dotenv": "^16.4.5",
+    "ethers": "^6.13.2",
+    "hardhat": "^2.22.10",
+    "hardhat-gas-reporter": "^1.0.10",
+    "solidity-coverage": "^0.8.12",
+    "ts-node": "^10.9.2",
+    "typechain": "^8.3.2",
+    "typescript": "^5.5.4"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.2",
+    "@openzeppelin/contracts-upgradeable": "^5.0.2",
+    "@prb/math": "^4.2.0",
+    "@uniswap/v4-core": "^1.0.2",
+    "@uniswap/v4-periphery": "^1.0.3"
+  }
+}

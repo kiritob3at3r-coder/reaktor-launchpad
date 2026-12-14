@@ -1,0 +1,25 @@
+{
+  "runTag": "63999279",
+  "required": "1200000",
+  "shortLimit": "900000",
+  "deferredBuyGasUsed": "285160",
+  "retryGasUsed": "733989",
+  "positionId": "1267650600228229401496703205381",
+  "checks": [
+    "       creator 0x74862bF1F96c3b79d47e8405062139fA59397E9f  1.0 ETH",
+    "       buyer   0x64ca64392B8a9E10aF77f82Eb4B0b0761e53E041  12.0 ETH",
+    "  PASS  MIGRATION_GAS_REQUIRED is the raised value  1200000",
+    "       ethRaised 3.96 ETH",
+    "  PASS  not graduated yet",
+    "       sending with gasLimit 900000 (old constant was 900,000; floor is now 1200000)",
+    "  PASS  the BUY still succeeded  gas used 285160",
+    "  PASS  curve is graduated",
+    "  PASS  migration DEFERRED — the guard refused to start what it could not finish",
+    "       GraduationDeferred(reason=1, gasAvailable=603460)",
+    "       retrier 0x98D3e84feFFA77A8230703605fd202315d13cF06  1.0 ETH",
+    "  PASS  migration completed on retry",
+    "       retry gas: limit 1321179  used 733989",
+    "  PASS  actual migration cost is below the new floor  733989 < 1200000",
+    "  PASS  LP position is in the locker  1267650600228229401496703205381"
+  ]
+}

@@ -1,0 +1,13 @@
+
+.env
+.env.*
+!.env.example
+node_modules/
+target/
+.next/
+dist/
+*.log
+*.sqlite*
+*.pem
+*.key
+*.dump
